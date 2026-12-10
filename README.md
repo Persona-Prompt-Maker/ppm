@@ -8,7 +8,7 @@ Persona Prompt Maker acts as a "digital legacy" bridge. It allows users to curat
 ## ✨ Features
 - **Persistent Auto-Save**: Every keystroke is saved to your browser's local storage. No refresh needed, no data loss.
 - **Structured Identity Mapping**:
-  - **Names & Nicknames**: Format names like *Sammy (Sparksammy/NodeMixaholic) Lee Lord*.
+  - **Names & Nicknames**: Format names like *Sushimi (Sparksammy/NodeMixaholic) Dee Bakamoto*.
   - **Identity Fields**: Dedicated spaces for Gender, Sex, and Life Story.
   - **Life Notes**: A dynamic, interactive list for "Social Media" style identity snapshots.
 - **Prompt Engineering**: One-click generation of a structured SYSTEM prompt.
