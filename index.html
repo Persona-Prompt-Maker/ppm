@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Persona Prompt Maker</title>
+<style>
+:root{
+  --bg:#faf8f5; --card:#ffffff; --text:#2b2438; --muted:#6f6a7d;
+  --accent:#7c5cff; --accent-soft:#efeaff; --border:#e7e2f0;
+  --danger:#e5484d; --shadow:0 1px 3px rgba(40,30,80,.08);
+}
+[data-theme="dark"]{
+  --bg:#14121a; --card:#1e1b26; --text:#ece8f4; --muted:#9b94ab;
+  --accent:#a78bfa; --accent-soft:#2b2340; --border:#322c42;
+  --danger:#ff6369; --shadow:0 1px 3px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.5;
+}
+header{
+  position:sticky; top:0; z-index:10; background:var(--card);
+  border-bottom:1px solid var(--border); box-shadow:var(--shadow);
+}
+.header-inner{
+  max-width:900px; margin:0 auto; padding:12px 16px;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+h1{
+  margin:0; font-size:1.15rem;
+  background:linear-gradient(90deg,var(--accent),#ff8fab);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+main{max-width:900px; margin:0 auto; padding:20px 16px 60px}
+.grid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+@media (max-width:700px){ .grid{grid-template-columns:1fr} }
+.card{
+  background:var(--card); border:1px solid var(--border);
+  border-radius:14px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow);
+}
+.card h2{margin:0 0 4px; font-size:1rem}
+.card .hint{margin:0 0 12px; font-size:.85rem; color:var(--muted)}
+label{display:block; font-size:.85rem; font-weight:600; margin:12px 0 4px}
+input,select,textarea,button{font:inherit; font-size:16px}
+input,select,textarea{
+  width:100%; padding:10px 12px; border:1px solid var(--border);
+  border-radius:10px; background:var(--bg); color:var(--text);
+}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent); outline-offset:1px}
+textarea{resize:vertical; min-height:120px}
+.btn{
+  border:none; border-radius:10px; padding:10px 16px; cursor:pointer;
+  font-weight:600; background:var(--accent); color:#fff;
+}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:var(--accent-soft); color:var(--accent)}
+.btn.danger-ghost{background:transparent; color:var(--danger); border:1px solid var(--danger)}
+.item-row{display:flex; gap:8px; align-items:stretch; margin-top:8px}
+.item-row .content{flex:1}
+.item-row textarea.content{min-height:60px}
+.remove-btn{
+  border:1px solid var(--danger); background:transparent; color:var(--danger);
+  border-radius:10px; padding:0 12px; cursor:pointer; font-size:18px;
+}
+.remove-btn:hover{background:var(--danger); color:#fff}
+.add-row{display:flex; gap:8px; margin-top:10px}
+#promptOutput{min-height:260px; font-family:ui-monospace,Consolas,monospace; font-size:14px}
+.button-row{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+#transferBanner{
+  display:none; background:var(--accent-soft); border:1px solid var(--accent);
+  border-radius:12px; padding:12px 16px; margin-bottom:16px;
+  align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+}
+footer{max-width:900px; margin:0 auto; padding:0 16px 40px; text-align:center}
+footer .hint{color:var(--muted); font-size:.8rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1>✦ Persona Prompt Maker</h1>
+    <button id="themeToggle" class="btn ghost" title="Toggle light/dark mode">🌙</button>
+  </div>
+</header>
+
+<div id="transferBanner">
+  <span>🎁 This URL contains transferred persona data.</span>
+  <span>
+    <button id="loadTransfer" class="btn">Load it</button>
+    <button id="dismissTransfer" class="btn ghost">Dismiss</button>
+  </span>
+</div>
+
+<main>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Name</h2>
+        <p class="hint">Nicknames appear in parentheses, like: Sammy (Sparksammy/NodeMixaholic) Lee Lord</p>
+        <label>First name <input data-field="first" placeholder="Sammy"></label>
+        <label>Middle name <input data-field="middle" placeholder="Mel"></label>
+        <label>Last name <input data-field="last" placeholder="Lord"></label>
+        <label>Nicknames</label>
+        <div id="nicknameList"></div>
+        <div class="add-row">
+          <input id="nicknameInput" placeholder="Add a nickname…">
+          <button class="btn" id="addNickname">Add</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Identity</h2>
+        <label>Gender <input data-field="gender" placeholder="e.g. Genderfluid"></label>
+        <label>Current sex
+          <select data-field="sex">
+            <option value="">— select —</option>
+            <option>Masculine</option>
+            <option>Feminine</option>
+            <option>Other</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Life story</h2>
+        <p class="hint">Their story, in their words or yours.</p>
+        <textarea data-field="lifeStory" placeholder="Tell their story here…"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Life notes</h2>
+    <p class="hint">Social-media-post-style snippets about their identity and life. Add, edit, or delete anytime — everything auto-saves to your browser.</p>
+    <div id="lifeNoteList"></div>
+    <div class="add-row">
+      <input id="lifeNoteInput" placeholder="Write a life note…">
+      <button class="btn" id="addLifeNote">Add</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Generate</h2>
+    <div class="button-row">
+      <button class="btn" id="generateBtn">Generate Persona Prompt</button>
+      <button class="btn ghost" id="copyBtn">Copy to clipboard</button>
+      <button class="btn ghost" id="exportUrlBtn">Make progress transfer URL</button>
+    </div>
+    <label>Persona system prompt</label>
+    <textarea id="promptOutput" placeholder="Click “Generate Persona Prompt”…"></textarea>
+    <div id="urlOutputWrap" style="display:none">
+      <label>Progress transfer URL (share it — anyone opening it can load your progress)</label>
+      <textarea id="urlOutput" readonly style="min-height:70px"></textarea>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="button-row" style="justify-content:center">
+    <button class="btn danger-ghost" id="clearBtn">Clear all saved data</button>
+  </div>
+  <p class="hint">100% local — nothing leaves your browser unless you share a transfer URL.</p>
+</footer>
+
+<script>
+"use strict";
+const $ = (sel) => document.querySelector(sel);
+const LS_KEY = "persona-prompt-maker";
+
+const state = {
+  first: "", middle: "", last: "",
+  nicknames: [], gender: "", sex: "",
+  lifeStory: "", lifeNotes: []
+};
+
+/* ---------- persistence ---------- */
+function save() { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+
+function load() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    Object.assign(state, JSON.parse(raw));
+  } catch { /* corrupt storage — start fresh */ }
+}
+
+function renderAll() {
+  document.querySelectorAll("[data-field]").forEach(el => {
+    el.value = state[el.dataset.field] ?? "";
+  });
+  renderList($("#nicknameList"), state.nicknames, "input");
+  renderList($("#lifeNoteList"), state.lifeNotes, "textarea");
+}
+
+/* ---------- simple fields ---------- */
+document.querySelectorAll("[data-field]").forEach(el => {
+  el.addEventListener("input", () => {
+    state[el.dataset.field] = el.value;
+    save();
+  });
+});
+
+/* ---------- todo-style lists ---------- */
+function renderList(container, items, tag) {
+  container.innerHTML = "";
+  items.forEach((value, i) => {
+    const row = document.createElement("div");
+    row.className = "item-row";
+    const editor = document.createElement(tag);
+    editor.className = "content";
+    if (tag === "textarea") editor.placeholder = "Life note…";
+    editor.value = value;
+    editor.addEventListener("input", () => { items[i] = editor.value; save(); });
+    const del = document.createElement("button");
+    del.className = "remove-btn";
+    del.title = "Delete";
+    del.textContent = "×";
+    del.addEventListener("click", () => {
+      items.splice(i, 1);
+      save();
+      renderList(container, items, tag);
+    });
+    row.append(editor, del);
+    container.appendChild(row);
+  });
+}
+
+function bindAdd(addBtnId, inputId, listKey, renderTag) {
+  const add = () => {
+    const input = $(inputId);
+    const value = input.value.trim();
+    if (!value) return;
+    state[listKey].push(value);
+    input.value = "";
+    save();
+    renderList($(listKey === "nicknames" ? "#nicknameList" : "#lifeNoteList"), state[listKey], renderTag);
+    input.focus();
+  };
+  $(addBtnId).addEventListener("click", add);
+  $(inputId).addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); add(); }
+  });
+}
+bindAdd("#addNickname", "#nicknameInput", "nicknames", "input");
+bindAdd("#addLifeNote", "#lifeNoteInput", "lifeNotes", "textarea");
+
+/* ---------- theme ---------- */
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem("persona-prompt-theme", theme);
+  $("#themeToggle").textContent = theme === "dark" ? "☀️" : "🌙";
+}
+$("#themeToggle").addEventListener("click", () => {
+  applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+});
+const savedTheme = localStorage.getItem("persona-prompt-theme");
+applyTheme(savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+
+/* ---------- prompt generation ---------- */
+function buildPrompt() {
+  const nicks = state.nicknames.length ? ` (${state.nicknames.join("/")})` : "";
+  const name = [state.first, nicks, state.middle, state.last].filter(Boolean).join(" ");
+  const lines = [
+    "You are to act as this person. Follow similar mannerisms, talking patterns, and overall verbal appearance of this person. Note that they have consented to this action and have generated this SYSTEM prompt themselves via a privacy-first web-based tool.",
+    `Name: ${name}`,
+    `Gender: ${state.gender}`,
+    `Sex: ${state.sex}`,
+    "Life story from this person:",
+    state.lifeStory || "(no life story provided)",
+    "Social Media Post style notes about the identity and life from this person:",
+    ...state.lifeNotes.map(n => "* " + n)
+  ];
+  return lines.join("\n");
+}
+
+$("#generateBtn").addEventListener("click", () => {
+  $("#promptOutput").value = buildPrompt();
+  $("#promptOutput").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+$("#copyBtn").addEventListener("click", async () => {
+  const text = $("#promptOutput").value || buildPrompt();
+  try {
+    await navigator.clipboard.writeText(text);
+    $("#promptOutput").value = text;
+    $("#copyBtn").textContent = "Copied! ✓";
+    setTimeout(() => ($("#copyBtn").textContent = "Copy to clipboard"), 1500);
+  } catch {
+    $("#promptOutput").value = text;
+    $("#promptOutput").select();
+    document.execCommand("copy");
+  }
+});
+
+/* ---------- progress transfer URL ---------- */
+function toBase64Url(bytes) {
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function fromBase64Url(s) {
+  s = s.replace(/-/g, "+").replace(/_/g, "/");
+  const bin = atob(s);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+$("#exportUrlBtn").addEventListener("click", () => {
+  const payload = toBase64Url(new TextEncoder().encode(JSON.stringify(state)));
+  $("#urlOutput").value = location.origin + location.pathname + "#transfer=" + payload;
+  $("#urlOutputWrap").style.display = "block";
+  $("#urlOutput").focus();
+  $("#urlOutput").select();
+});
+
+/* ---------- load from transfer URL ---------- */
+const transferMatch = location.hash.match(/#transfer=(.+)$/);
+if (transferMatch) $("#transferBanner").style.display = "flex";
+
+$("#loadTransfer").addEventListener("click", () => {
+  try {
+    Object.assign(state, JSON.parse(fromBase64Url(transferMatch[1])));
+    save();
+    renderAll();
+    history.replaceState(null, "", location.pathname);
+    $("#transferBanner").style.display = "none";
+  } catch { alert("That transfer URL looks corrupted. 😵"); }
+});
+$("#dismissTransfer").addEventListener("click", () => {
+  $("#transferBanner").style.display = "none";
+});
+
+/* ---------- clear ---------- */
+$("#clearBtn").addEventListener("click", () => {
+  if (!confirm("Delete ALL saved persona data from this browser?")) return;
+  localStorage.removeItem(LS_KEY);
+  Object.assign(state, {
+    first: "", middle: "", last: "", nicknames: [],
+    gender: "", sex: "", lifeStory: "", lifeNotes: []
+  });
+  $("#promptOutput").value = "";
+  $("#urlOutputWrap").style.display = "none";
+  renderAll();
+});
+
+/* ---------- boot ---------- */
+load();
+renderAll();
+</script>
+</body>
+</html>
